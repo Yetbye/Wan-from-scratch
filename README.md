@@ -1,51 +1,119 @@
-# Wan Model
+# Wan - 重构项目
 
-Wan模型是阿里巴巴开源的视频生成大模型，采用MoE（Mixture of Experts）架构，结合Transformer和扩散模型，支持文生视频、图生视频等多种生成任务，并具备电影级美学控制能力。
+基于Wan2.1的核心思想，使用基本库实现的视频生成模型。
 
-## 技术栈
+## 项目概述
 
-* **深度学习框架**：PyTorch
-* **模型架构**：Transformer + MoE + 扩散模型
-* **分布式训练**：DeepSpeed 或 FSDP
-* **视频处理**：OpenCV、FFmpeg
-* **文本处理**：Hugging Face Transformers
+本项目是对Wan视频生成模型的重构，旨在：
+- 学习Wan的核心技术原理
+- 创建一个简洁、易于理解和扩展的代码库
+- 支持基本的Text-to-Video和Image-to-Video功能
+- 使用简化的架构，仅依赖基本库
 
 ## 项目结构
 
 ```
 wan/
-├── src/                # 源代码
-├── configs/            # 配置文件
-├── scripts/            # 脚本文件
-├── requirements.txt    # 依赖项
-└── README.md           # 项目说明
+├── wan/
+│   ├── __init__.py
+│   ├── models/
+│   │   ├── vae.py         # 视频VAE实现
+│   │   └── diffusion.py   # 扩散模型核心实现
+│   ├── inference/
+│   │   ├── text2video.py  # Text-to-Video功能
+│   │   └── image2video.py # Image-to-Video功能
+│   ├── utils/
+│   │   └── video_utils.py # 工具函数
+│   └── examples/
+│       ├── test_vae.py         # VAE测试脚本
+│       ├── test_diffusion.py   # 扩散模型测试脚本
+│       ├── test_text2video.py  # Text-to-Video测试脚本
+│       ├── test_image2video.py # Image-to-Video测试脚本
+│       └── test_utils.py       # 工具函数测试脚本
+├── requirements.txt
+└── README.md
 ```
 
-## 功能特性
+## 安装
 
-* 支持文生视频（Text-to-Video）
-* 支持图生视频（Image-to-Video）
-* 支持电影级美学控制
-* 采用MoE架构，高效利用计算资源
-* 支持分布式训练
+1. 克隆项目：
+   ```bash
+   git clone <repository-url>
+   cd wan
+   ```
 
-## 安装依赖
+2. 安装依赖：
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```bash
-pip install -r requirements.txt
+## 使用示例
+
+### Text-to-Video
+
+```python
+from wan.inference.text2video import TextToVideo
+import torch
+
+# 创建模型
+t2v = TextToVideo()
+
+# 准备文本输入（实际应用中需要使用真实的文本编码）
+text_input = torch.randint(0, 10000, (1, 10))
+
+# 生成视频
+with torch.no_grad():
+    video = t2v.generate(text_input, num_steps=50)
+
+print(f"生成的视频形状: {video.shape}")
 ```
 
-## 训练模型
+### Image-to-Video
 
-```bash
-python scripts/train.py --config configs/wan2.2.yaml
+```python
+from wan.inference.image2video import ImageToVideo
+from wan.utils.video_utils import load_image
+import torch
+
+# 创建模型
+i2v = ImageToVideo()
+
+# 加载图像
+image = load_image("path/to/image.jpg")
+image = image.unsqueeze(0)  # 添加batch维度
+
+# 生成视频
+with torch.no_grad():
+    video = i2v.generate(image, num_steps=50)
+
+print(f"生成的视频形状: {video.shape}")
 ```
 
-## 生成视频
+## 核心组件
 
-```bash
-python scripts/generate.py --model_path <model_path> --prompt <prompt>
-```
+### 视频VAE
+- 用于视频的编码和解码
+- 使用3D卷积网络处理视频的时间维度
+- 支持从视频到潜在空间的映射
+
+### 扩散模型
+- 实现前向扩散和反向采样过程
+- 使用余弦调度的beta值
+- 支持从噪声生成视频
+
+### 文本编码器
+- 将文本描述编码为潜在空间向量
+- 使用LSTM进行序列建模
+
+### 图像编码器
+- 将输入图像编码为潜在空间向量
+- 使用2D卷积网络提取特征
+
+## 注意事项
+
+- 本项目是一个简化的实现，主要用于学习目的
+- 生成的视频质量可能不如官方Wan模型
+- 建议在至少8GB VRAM的GPU上运行
 
 ## 许可证
 

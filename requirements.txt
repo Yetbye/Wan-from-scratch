@@ -1,14 +1,17 @@
-torch>=2.0.0
-torchvision>=0.15.0
-transformers>=4.30.0
-diffusers>=0.20.0
-opencv-python>=4.8.0
-ffmpeg-python>=0.2.0
-numpy>=1.23.0
-tqdm>=4.65.0
-deepspeed>=0.9.0
-wandb>=0.15.0
-omegaconf>=2.3.0
-einops>=0.6.0
-accelerate>=0.20.0
-sentencepiece>=0.1.99
+# 基本依赖项
+# 只使用必要的库，保持依赖简单
+
+# 深度学习框架
+torch
+
+# 计算机视觉工具
+torchvision
+
+# 数值计算库
+numpy
+
+# 图像处理库
+Pillow
+
+# 视频处理库
+opencv-python
